@@ -3,7 +3,7 @@ Trajectory extraction, filtering and behaviour measurement pipeline for validati
 # Validating PTV Vissim Against Observed Non-Lane-Based Traffic
 
 Undergraduate thesis, Department of Civil Engineering, Islamic University
-of Technology (IUT), Bangladesh. Supervised by [supervisor].
+of Technology (IUT), Bangladesh. Supervised by Dr. Nazmus Sakib PhD,PE.
 
 Microsimulation studies of South Asian traffic routinely apply lane-based
 car-following models to traffic that does not use lanes. This repository
@@ -14,7 +14,7 @@ are measured on the field data and on the output of a PTV Vissim model
 calibrated from that data.
 
 **Study site:** Sonargaon Janapath, in front of Zamzam Tower, Uttara,
-Dhaka — one carriageway of a four-lane divided road, 10.0 m usable width.
+Dhaka - one carriageway of a four-lane divided road, 10.0 m usable width.
 
 ## Results
 
@@ -26,17 +26,20 @@ Dhaka — one carriageway of a four-lane divided road, 10.0 m usable width.
 | Tailgating | Share of following time at T < 0.5 s | 13.3% | 1.9% |
 
 Lateral spreading is reproduced. Lateral packing and close following are
-not — tailgating is under-produced by roughly an order of magnitude at
+not - tailgating is under-produced by roughly an order of magnitude at
 every headway threshold tested (T < 0.5 s, 1.0 s and 2.0 s alike), which
 points to a structural property of the Wiedemann car-following
-formulation rather than to calibration error.
+formulation rather than to calibration error. Cause: Real gaps are so small that the fitted CC0 went
+negative for five of six classes, so those classes fell back to
+the VISSIM default.
+Weaving: the right behaviour captured, not yet the right rate.
 
 ## Method
 
 1. **Scale correction.** The camera homography compressed the lateral
    axis. The correction factor was derived from the measured carriageway
    width and then validated independently against measured vehicle
-   widths — two unrelated quantities agreeing to within 5%.
+   widths - two unrelated quantities agreeing to within 5%.
 2. **Outlier removal.** Single-frame detection jumps removed with a
    Hampel filter (3 MAD, scaled by 1.4826).
 3. **Smoothing.** Differentiation noise estimated from the data itself;
@@ -52,22 +55,11 @@ formulation rather than to calibration error.
 6. **Comparison.** Each behaviour recomputed from the Vissim .fzp output
    using the same definitions applied to the field data.
 
-## Repository structure
-
-    scripts/    analysis pipeline, in phase order
-    figures/    300 dpi figures used in the thesis
-    data/       sampled trajectory data
-    docs/       thesis and supporting reports
-
-Run the scripts in phase order — later phases read the outputs of
-earlier ones.
-
 ## Data availability
 
 The full trajectory dataset and the source video are not included: the
 video shows identifiable vehicles and people, and the processed files
-exceed GitHub's size limits. `data/` contains a sample sufficient to run
-the pipeline. The full dataset is available on request.
+exceed GitHub's size limits. The full dataset is available on request.
 
 ## Requirements
 
