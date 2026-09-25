@@ -5,43 +5,8 @@
  PHASE 0 - COORDINATE SCALE CORRECTION
  Run this ONCE, before everything else, then re-run the pipeline.
 ================================================================================
- WHAT WAS WRONG
-   The homography that turns pixels into metres compressed the LATERAL axis.
-   Two completely independent measurements agree on the size of the error:
 
-     1. Vehicle widths measured through the homography itself came out at
-        0.69 of their true size (Phase 2B, 143,558 detections, 5 of 6 classes)
-     2. The detections span 6.72 m across a carriageway measured on site at
-        10.00 m  ->  ratio 0.672
-
-   Two methods, one answer. The lateral scale is short by a factor of ~1.49.
-
- WHAT WAS *NOT* WRONG - AND WHY THIS MATTERS
-   The LONGITUDINAL axis is fine. The test is the rickshaw. A cycle rickshaw
-   in Dhaka traffic runs at roughly 8-12 km/h; the uncorrected data puts them
-   at a median of 9.0 km/h and an 85th percentile of 13.7 km/h, which is right.
-   Scaling the longitudinal axis by 1.49 as well would put rickshaws at a
-   median of 13.4 and an 85th percentile of 20.4 km/h - which a pedalled
-   vehicle cannot sustain in mixed traffic.
-
-   So this is an ASPECT-RATIO error in the homography, not an overall scale
-   error. Only X is corrected. Speeds, headways and longitudinal gaps are
-   untouched, which means every speed-based result you already have stays
-   valid.
-
- WHAT THIS FIXES
-   lateral clearance, lateral wander, lateral speed, the side-by-side
-   geometry, and the leader-overlap test that decides who is following whom
-
- WHAT THIS DOES NOT FIX
-   The negative CC0. That is a LONGITUDINAL quantity, so it cannot come from
-   a lateral error. Its likely cause is the assumed vehicle LENGTHS - a Dhaka
-   car fleet is mostly small hatchbacks, not the 4.40 m sedan assumed in the
-   scripts. Phase 2's length sanity check will now be able to test that
-   properly, because the pairing it depends on will finally be geometrically
-   correct.
-
- INPUT   trajectories.csv          (your original, never modified)
+ INPUT   trajectories.csv          (original, never modified)
  OUTPUT  trajectories_scaled.csv   (feed this to phase1b_FOR_REAL.py)
 ================================================================================
 """
@@ -57,14 +22,14 @@ RAW_CSV = r"S:\soscho\trajectories.csv"
 OUT_CSV = r"S:\soscho\trajectories_scaled.csv"
 OUT_TXT = r"S:\soscho\phase0_scale_correction.txt"
 
-# ---- [EMPIRICAL] measured on site ------------------------------------------
+# ---- measured on site ------------------------------------------
 TRUE_ROAD_WIDTH_M = 10.00   # carriageway width, Sonargaon Janapath, Uttara
 
 # ---- how much of that width can traffic actually occupy? --------------------
 # Vehicles cannot drive right up to the kerb. In Dhaka mixed traffic they use
 # very nearly the whole surface, but a small margin is realistic. The observed
 # span is matched to USABLE_FRACTION x TRUE_ROAD_WIDTH_M.
-USABLE_FRACTION = 1.00      # [ASSUMED] set to 0.95 to leave a kerb margin
+USABLE_FRACTION = 1.00     
 
 # Which span to match against the road width.
 #   "full"  - the full min-to-max range of detections. CORRECT for this data:
@@ -77,11 +42,9 @@ USABLE_FRACTION = 1.00      # [ASSUMED] set to 0.95 to leave a kerb margin
 SPAN_MODE = "full"
 
 # ---- longitudinal correction ------------------------------------------------
-# 1.00 = leave it alone. See the rickshaw argument in the header before
-# changing this. If you later confirm the longitudinal scale is also wrong,
+
 # set it here and re-run everything.
-K_LON = 1.00                # [EMPIRICAL] validated against rickshaw speeds
-# ==============================================================================
+K_LON = 1.00               
 
 REPORT = []
 
